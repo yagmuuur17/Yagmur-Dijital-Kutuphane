@@ -1,0 +1,101 @@
+:root{
+    --vintage-brown:#7a5a3a;
+    --vintage-brown-2:#5b3f27;
+    --paper:#f4efe6;
+    --ink:#2b241e;
+    --muted: rgba(43,36,30,.65);
+    --card: rgba(244,239,230,.88);
+    --line: rgba(122,90,58,.22);
+    --shadow: 0 10px 30px rgba(0,0,0,.08);
+  }
+  
+  html,body{ background: var(--paper); color: var(--ink); }
+  
+  .v-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+  }
+  
+  .v-chip{
+    border: 1px solid var(--line);
+    background: rgba(122,90,58,.08);
+    color: var(--vintage-brown-2);
+  }
+  
+  .v-btn{
+    background: var(--vintage-brown);
+    color: #fff;
+  }
+  .v-btn:hover{ background: var(--vintage-brown-2); }
+  
+  .v-btn-ghost{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.45);
+  }
+  .v-btn-ghost:hover{ background: rgba(122,90,58,.10); }
+  
+  .v-input{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.55);
+  }
+  
+  .sidebar-icon{
+    width: 52px; height: 52px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.35);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .sidebar-icon:hover{ transform: translateY(-1px); background: rgba(122,90,58,.10); }
+  .sidebar-icon.active{ background: rgba(122,90,58,.18); border-color: rgba(122,90,58,.35); }
+  
+  .tooltip{
+    position:absolute;
+    left: 78px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: .35rem .6rem;
+    border-radius: .75rem;
+    font-size: .85rem;
+    white-space: nowrap;
+    background: rgba(43,36,30,.92);
+    color: #fff;
+    opacity: 0;
+    pointer-events:none;
+    transition: opacity .12s ease;
+  }
+  .tooltip:after{
+    content:"";
+    position:absolute;
+    left:-6px; top:50%;
+    transform: translateY(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: transparent rgba(43,36,30,.92) transparent transparent;
+  }
+  .sidebar-item{ position:relative; }
+  .sidebar-item:hover .tooltip{ opacity: 1; }
+  
+  .badge{
+    font-size:.72rem;
+    padding:.15rem .45rem;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background: rgba(122,90,58,.12);
+  }
+  
+  .skeleton{
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(122,90,58,.06), rgba(122,90,58,.12), rgba(122,90,58,.06));
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer{
+    0%{ background-position: 200% 0; }
+    100%{ background-position: -200% 0; }
+  }
+  

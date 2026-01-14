@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#7a5a3a" />
+  <title>Yağmur Dijital Kütüphane | Detay</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+
+<body class="min-h-screen" data-page="detail">
+
+  
+  <aside class="fixed left-4 top-4 bottom-4 w-16 sm:w-20 v-card rounded-3xl p-2 flex flex-col gap-2 z-50">
+    <div class="flex items-center justify-center h-14 rounded-2xl" style="background:rgba(122,90,58,.10)">
+      <span class="font-semibold text-xs text-center leading-tight" style="color:var(--vintage-brown)">YD<br>Küt.</span>
+    </div>
+    <a class="sidebar-item sidebar-icon" href="./index.html" data-nav="home"><span class="text-xl">🏠</span><span class="tooltip">Ana Sayfa</span></a>
+    <a class="sidebar-item sidebar-icon" href="./library.html" data-nav="library"><span class="text-xl">📚</span><span class="tooltip">Kütüphane</span></a>
+    <a class="sidebar-item sidebar-icon" href="./favorites.html" data-nav="favorites"><span class="text-xl">⭐</span><span class="tooltip">Favorilerim</span><span class="badge absolute -right-2 -top-2" data-badge="favorites">0</span></a>
+    <a class="sidebar-item sidebar-icon" href="./about.html" data-nav="about"><span class="text-xl">ℹ️</span><span class="tooltip">Hakkımızda</span></a>
+    <a class="sidebar-item sidebar-icon" href="./contact.html" data-nav="contact"><span class="text-xl">✉️</span><span class="tooltip">İletişim</span></a>
+    <div class="mt-auto flex flex-col gap-2">
+      <a class="sidebar-item sidebar-icon" href="./favorites.html#lists"><span class="text-xl">🗂️</span><span class="tooltip">Okuma Listeleri</span><span class="badge absolute -right-2 -top-2" data-badge="lists">0</span></a>
+    </div>
+  </aside>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-10" style="padding-left: 96px;">
+    <a href="./library.html" class="inline-flex items-center gap-2 text-sm underline" style="color:var(--vintage-brown)">← Listeye Dön</a>
+
+    <div id="status" class="mt-4" hidden></div>
+
+    <section id="card" class="mt-4 v-card rounded-3xl p-6"></section>
+
+    <section class="mt-6">
+      <h2 class="text-lg font-semibold" style="color:var(--vintage-brown-2)">Benzer Kitaplar</h2>
+      <div id="simGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initCommon } from "./js/app.js";
+    import { workDetails, authorDetails, subjectBooks, coverUrl } from "./js/openlibrary.js";
+    import { setStatus, renderBookCard } from "./js/ui.js";
+    import { pushRecent, toggleFav, isFav, addToList, getReadingLists, setReadingStatus } from "./js/storage.js";
+
+    initCommon();
+
+    const status = document.getElementById("status");
+    const card = document.getElementById("card");
+    const simGrid = document.getElementById("simGrid");
+
+    const params = new URLSearchParams(location.search);
+    const key = params.get("key");
+
+    function toText(desc){
+      if (!desc) return "";
+      if (typeof desc === "string") return desc;
+      return desc.value || "";
+    }
+
+    function pickSubjects(work){
+      const s = work.subjects || [];
+      return s.slice(0, 1); 
+    }
+
+    function bestCover(work){
+      if (work.covers && work.covers[0]) return coverUrl(work.covers[0], "L");
+      return "";
+    }
+
+    async function load(){
+      if (!key){
+        setStatus(status, { type:"error", text:"Geçersiz bağlantı: key parametresi yok." });
+        return;
+      }
+
+      setStatus(status, { type:"info", text:"Detay yükleniyor..." });
+
+      try{
+        const work = await workDetails(key);
+        pushRecent(work.key);
+
+        const title = work.title || "Başlıksız";
+        const desc = toText(work.description) || "Özet bilgisi bulunamadı.";
+        const pages = work.number_of_pages || null;
+
+        
+        let authorName = "Bilinmiyor";
+        let authorBio = "";
+        let authorKey = null;
+
+        if (work.authors && work.authors[0]?.author?.key){
+          authorKey = work.authors[0].author.key;
+          const a = await authorDetails(authorKey);
+          authorName = a.name || authorName;
+          authorBio = toText(a.bio) || "";
+        }
+
+        const img = bestCover(work);
+        const fav = isFav(work.key);
+
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row gap-5">
+            <div class="w-full md:w-44">
+              <div class="w-full aspect-[3/4] rounded-3xl overflow-hidden border" style="border-color: rgba(122,90,58,.22); background: rgba(122,90,58,.06)">
+                ${img ? `<img src="${img}" class="w-full h-full object-cover" alt="">` : `<div class="w-full h-full flex items-center justify-center text-sm" style="color:rgba(43,36,30,.55)">Kapak yok</div>`}
+              </div>
+              <button id="favBtn" class="mt-3 w-full v-btn-ghost rounded-2xl py-3 text-sm">${fav ? "★ Favorilerden Çıkar" : "☆ Favorilere Ekle"}</button>
+            </div>
+
+            <div class="flex-1">
+              <h1 class="text-2xl font-semibold" style="color:var(--vintage-brown-2)">${title}</h1>
+              <p class="mt-1 text-sm" style="color:rgba(43,36,30,.75)">${authorName}</p>
+
+              <div class="mt-4 v-card rounded-2xl p-4">
+                <p class="text-sm leading-relaxed" style="color:rgba(43,36,30,.82)">${desc}</p>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                ${pages ? `<span class="v-chip rounded-full px-3 py-1 text-sm">Sayfa: ${pages}</span>` : ""}
+                ${(work.first_publish_date ? `<span class="v-chip rounded-full px-3 py-1 text-sm">Yayın: ${work.first_publish_date}</span>` : "")}
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2 items-center">
+                <button id="addListBtn" class="v-btn rounded-2xl px-4 py-3 text-sm">Okuma Listesine Ekle</button>
+                <select id="statusSel" class="v-input rounded-2xl px-4 py-3 text-sm">
+                  <option value="">Okuma Durumu</option>
+                  <option value="to-read">Okunacak</option>
+                  <option value="reading">Okunuyor</option>
+                  <option value="done">Okundu</option>
+                </select>
+              </div>
+
+              ${authorBio ? `
+                <div class="mt-5">
+                  <h3 class="font-semibold" style="color:var(--vintage-brown-2)">Yazar Bilgisi</h3>
+                  <p class="mt-2 text-sm" style="color:rgba(43,36,30,.78)">${authorBio}</p>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("favBtn").addEventListener("click", () => {
+          toggleFav({
+            key: work.key,
+            title,
+            author: authorName,
+            authorKeys: authorKey ? [authorKey.replace("/authors/","")] : [],
+            firstPublishYear: null,
+            editionCount: 0,
+            coverId: (work.covers && work.covers[0]) ? work.covers[0] : null,
+            subjects: (work.subjects || []).slice(0,6)
+          });
+          location.reload();
+        });
+
+        document.getElementById("addListBtn").addEventListener("click", () => {
+          const lists = getReadingLists();
+          const listName = Object.keys(lists)[0] || "Okuma Listem";
+          addToList(listName, work.key);
+          window.dispatchEvent(new CustomEvent("ydk:listsChanged"));
+          alert(`"${title}" -> "${listName}" listesine eklendi.`);
+        });
+
+        document.getElementById("statusSel").addEventListener("change", (e) => {
+          if (!e.target.value) return;
+          setReadingStatus(work.key, e.target.value);
+          alert("Okuma durumu kaydedildi.");
+        });
+
+        
+        const subjects = pickSubjects(work);
+        simGrid.innerHTML = "";
+        if (!subjects.length){
+          simGrid.innerHTML = `<div class="text-sm" style="color:rgba(43,36,30,.65)">Benzer kitap önerisi için subject bilgisi yok.</div>`;
+        } else {
+          const subj = subjects[0].toLowerCase().replaceAll(" ", "_");
+          const list = await subjectBooks({ subject: subj, limit: 12 });
+          const books = (list.works || [])
+            .filter(w => w.key !== work.key)
+            .slice(0, 9)
+            .map(w => ({
+              key: w.key,
+              title: w.title,
+              author: (w.authors && w.authors[0]?.name) ? w.authors[0].name : "Bilinmiyor",
+              authorKeys: (w.authors && w.authors[0]?.key) ? [w.authors[0].key.replace("/authors/","")] : [],
+              firstPublishYear: w.first_publish_year || null,
+              editionCount: w.edition_count || 0,
+              coverId: w.cover_id || null,
+              subjects: (w.subject || []).slice(0,6)
+            }));
+
+          books.forEach(b => simGrid.appendChild(renderBookCard(b)));
+        }
+
+        setStatus(status, { text:"" });
+      }catch(e){
+        setStatus(status, { type:"error", text:`Hata: ${String(e)}` });
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

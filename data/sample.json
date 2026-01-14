@@ -1,0 +1,23 @@
+{
+    "docs": [
+      {
+        "key": "/works/OL82563W",
+        "title": "Sample: Introduction to Algorithms",
+        "author_name": ["Thomas H. Cormen"],
+        "author_key": ["OL22098A"],
+        "first_publish_year": 1990,
+        "edition_count": 3,
+        "cover_i": 240727
+      },
+      {
+        "key": "/works/OL45804W",
+        "title": "Sample: The Republic",
+        "author_name": ["Plato"],
+        "author_key": ["OL12823A"],
+        "first_publish_year": -380,
+        "edition_count": 10,
+        "cover_i": 823199
+      }
+    ]
+  }
+  

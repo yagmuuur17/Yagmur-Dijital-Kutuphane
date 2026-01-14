@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#7a5a3a" />
+  <title>Yağmur Dijital Kütüphane | İletişim</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+
+<body class="min-h-screen" data-page="contact">
+
+  
+  <aside class="fixed left-4 top-4 bottom-4 w-16 sm:w-20 v-card rounded-3xl p-2 flex flex-col gap-2 z-50">
+    <div class="flex items-center justify-center h-14 rounded-2xl" style="background:rgba(122,90,58,.10)">
+      <span class="font-semibold text-xs text-center leading-tight" style="color:var(--vintage-brown)">YD<br>Küt.</span>
+    </div>
+    <a class="sidebar-item sidebar-icon" href="./index.html" data-nav="home"><span class="text-xl">🏠</span><span class="tooltip">Ana Sayfa</span></a>
+    <a class="sidebar-item sidebar-icon" href="./library.html" data-nav="library"><span class="text-xl">📚</span><span class="tooltip">Kütüphane</span></a>
+    <a class="sidebar-item sidebar-icon" href="./favorites.html" data-nav="favorites"><span class="text-xl">⭐</span><span class="tooltip">Favorilerim</span><span class="badge absolute -right-2 -top-2" data-badge="favorites">0</span></a>
+    <a class="sidebar-item sidebar-icon" href="./about.html" data-nav="about"><span class="text-xl">ℹ️</span><span class="tooltip">Hakkımızda</span></a>
+    <a class="sidebar-item sidebar-icon" href="./contact.html" data-nav="contact"><span class="text-xl">✉️</span><span class="tooltip">İletişim</span></a>
+    <div class="mt-auto">
+      <a class="sidebar-item sidebar-icon" href="./favorites.html#lists"><span class="text-xl">🗂️</span><span class="tooltip">Okuma Listeleri</span><span class="badge absolute -right-2 -top-2" data-badge="lists">0</span></a>
+    </div>
+  </aside>
+
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-10" style="padding-left: 96px;">
+    <section class="v-card rounded-3xl p-6">
+      <h1 class="text-2xl font-semibold" style="color:var(--vintage-brown-2)">İletişim</h1>
+      <p class="mt-2 text-sm" style="color:rgba(43,36,30,.75)">Form UI odaklıdır. Gönderim simülasyonudur.</p>
+
+      <div id="msg" class="mt-4" hidden></div>
+
+      <form id="form" class="mt-6 grid grid-cols-1 gap-4">
+        <div>
+          <label class="text-sm font-medium">Ad Soyad</label>
+          <input id="name" class="v-input w-full rounded-2xl px-4 py-3 mt-1" placeholder="Adınız" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium">E-posta</label>
+          <input id="email" class="v-input w-full rounded-2xl px-4 py-3 mt-1" placeholder="ornek@mail.com" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium">Konu</label>
+          <input id="subject" class="v-input w-full rounded-2xl px-4 py-3 mt-1" placeholder="Mesaj konusu" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium">Mesaj</label>
+          <textarea id="text" rows="5" class="v-input w-full rounded-2xl px-4 py-3 mt-1" placeholder="Mesajınız..."></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="v-btn rounded-2xl px-5 py-3 text-sm" type="submit">Gönder</button>
+          <button class="v-btn-ghost rounded-2xl px-5 py-3 text-sm" type="button" id="reset">Temizle</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initCommon } from "./js/app.js";
+    initCommon();
+
+    const form = document.getElementById("form");
+    const msg = document.getElementById("msg");
+
+    function show(type, text){
+      msg.hidden = false;
+      const cls = type==="error" ? "border-red-300 bg-red-50 text-red-900"
+                : "border-emerald-300 bg-emerald-50 text-emerald-900";
+      msg.className = `v-card rounded-2xl p-3 border ${cls}`;
+      msg.textContent = text;
+    }
+
+    function validEmail(s){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const subject = document.getElementById("subject").value.trim();
+      const text = document.getElementById("text").value.trim();
+
+      if (name.length < 3) return show("error", "Ad Soyad en az 3 karakter olmalı.");
+      if (!validEmail(email)) return show("error", "Geçerli bir e-posta giriniz.");
+      if (subject.length < 3) return show("error", "Konu en az 3 karakter olmalı.");
+      if (text.length < 10) return show("error", "Mesaj en az 10 karakter olmalı.");
+
+      show("success", "Mesajınız alınmıştır. En kısa sürede size dönüş yapacağız.");
+      form.reset();
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      form.reset();
+      msg.hidden = true;
+    });
+  </script>
+</body>
+</html>

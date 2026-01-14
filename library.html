@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#7a5a3a" />
+  <title>Yağmur Dijital Kütüphane | Kütüphane</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+
+<body class="min-h-screen" data-page="library">
+
+  
+  <aside class="fixed left-4 top-4 bottom-4 w-16 sm:w-20 v-card rounded-3xl p-2 flex flex-col gap-2 z-50">
+    <div class="flex items-center justify-center h-14 rounded-2xl" style="background:rgba(122,90,58,.10)">
+      <span class="font-semibold text-xs text-center leading-tight" style="color:var(--vintage-brown)">YD<br>Küt.</span>
+    </div>
+    <a class="sidebar-item sidebar-icon" href="./index.html" data-nav="home"><span class="text-xl">🏠</span><span class="tooltip">Ana Sayfa</span></a>
+    <a class="sidebar-item sidebar-icon" href="./library.html" data-nav="library"><span class="text-xl">📚</span><span class="tooltip">Kütüphane</span></a>
+    <a class="sidebar-item sidebar-icon" href="./favorites.html" data-nav="favorites"><span class="text-xl">⭐</span><span class="tooltip">Favorilerim</span><span class="badge absolute -right-2 -top-2" data-badge="favorites">0</span></a>
+    <a class="sidebar-item sidebar-icon" href="./about.html" data-nav="about"><span class="text-xl">ℹ️</span><span class="tooltip">Hakkımızda</span></a>
+    <a class="sidebar-item sidebar-icon" href="./contact.html" data-nav="contact"><span class="text-xl">✉️</span><span class="tooltip">İletişim</span></a>
+    <div class="mt-auto flex flex-col gap-2">
+      <a class="sidebar-item sidebar-icon" href="./favorites.html#lists"><span class="text-xl">🗂️</span><span class="tooltip">Okuma Listeleri</span><span class="badge absolute -right-2 -top-2" data-badge="lists">0</span></a>
+      <button id="installBtn" class="sidebar-item sidebar-icon" hidden><span class="text-xl">⬇️</span><span class="tooltip">Uygulamayı Yükle</span></button>
+    </div>
+  </aside>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10" style="padding-left: 96px;">
+    <header class="v-card rounded-3xl p-6">
+      <h1 class="text-2xl font-semibold" style="color:var(--vintage-brown-2)">Kütüphane</h1>
+      <p class="mt-1 text-sm" style="color:rgba(43,36,30,.75)">Tür seç, arama yap, sonuçları sırala ve favorilere ekle.</p>
+      <div id="apiWarn" class="mt-3" hidden></div>
+    </header>
+
+    <section class="mt-6 v-card rounded-3xl p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5">
+          <label class="text-sm font-medium">Arama</label>
+          <input id="q" class="v-input w-full rounded-2xl px-4 py-3 mt-1" placeholder="Örn: algebra, Kafka, architecture..." />
+        </div>
+
+        <div class="lg:col-span-4">
+          <label class="text-sm font-medium">Tür (Subject)</label>
+          <select id="subject" class="v-input w-full rounded-2xl px-4 py-3 mt-1">
+            <option value="computer_science">Bilgisayar Bilimleri</option>
+            <option value="history">Tarih</option>
+            <option value="psychology">Psikoloji</option>
+            <option value="science">Bilim</option>
+            <option value="fantasy">Fantastik</option>
+            <option value="romance">Romantik</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <label class="text-sm font-medium">Sıralama</label>
+          <select id="sort" class="v-input w-full rounded-2xl px-4 py-3 mt-1">
+            <option value="new">Yeniden Eskiye</option>
+            <option value="old">Eskiden Yeniye</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-12 flex flex-wrap gap-2 mt-1">
+          <button id="loadBtn" class="v-btn rounded-2xl px-5 py-3 text-sm">Yükle</button>
+          <button id="searchBtn" class="v-btn-ghost rounded-2xl px-5 py-3 text-sm">Arama Yap</button>
+        </div>
+      </div>
+
+      <div id="meta" class="mt-3 text-sm" style="color:rgba(43,36,30,.70)"></div>
+    </section>
+
+    <div id="status" class="mt-4" hidden></div>
+    <div id="grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <script type="module">
+    import { initCommon, setupInstallPrompt } from "./js/app.js";
+    import { subjectBooks, safeSearchOrSample } from "./js/openlibrary.js";
+    import { renderBookCard, renderSkeletonGrid, setStatus, bookFromSearchDoc } from "./js/ui.js";
+
+    initCommon();
+    setupInstallPrompt(document.getElementById("installBtn"));
+
+    const qEl = document.getElementById("q");
+    const subjectEl = document.getElementById("subject");
+    const sortEl = document.getElementById("sort");
+    const grid = document.getElementById("grid");
+    const status = document.getElementById("status");
+    const meta = document.getElementById("meta");
+    const apiWarn = document.getElementById("apiWarn");
+
+    function sortBooks(arr, mode){
+      return [...arr].sort((a,b) => {
+        const ay = a.firstPublishYear ?? 0;
+        const by = b.firstPublishYear ?? 0;
+        return mode === "old" ? (ay - by) : (by - ay);
+      });
+    }
+
+    async function loadBySubject(){
+      apiWarn.hidden = true;
+      setStatus(status, { type:"info", text:"Yükleniyor..." });
+      renderSkeletonGrid(grid, 6);
+
+      const subject = subjectEl.value;
+      try{
+        const subj = await subjectBooks({ subject, limit: 36 });
+        let books = (subj.works || []).map(w => ({
+          key: w.key,
+          title: w.title,
+          author: (w.authors && w.authors[0]?.name) ? w.authors[0].name : "Bilinmiyor",
+          authorKeys: (w.authors && w.authors[0]?.key) ? [w.authors[0].key.replace("/authors/","")] : [],
+          firstPublishYear: w.first_publish_year || null,
+          editionCount: w.edition_count || 0,
+          coverId: w.cover_id || null,
+          subjects: (w.subject || []).slice(0,6)
+        }));
+
+        books = sortBooks(books, sortEl.value);
+
+        if (!books.length){
+          grid.innerHTML = "";
+          setStatus(status, { type:"warn", text:"Bu tür için sonuç bulunamadı." });
+          return;
+        }
+        setStatus(status, { text:"" });
+        grid.innerHTML = "";
+        books.slice(0, 24).forEach(b => grid.appendChild(renderBookCard(b)));
+        meta.textContent = `Tür: ${subject.replaceAll("_"," ")} • Gösterilen: 24`;
+      }catch(e){
+        grid.innerHTML = "";
+        setStatus(status, { type:"error", text:`Hata: ${String(e)}` });
+      }
+    }
+
+    async function runSearch(){
+      apiWarn.hidden = true;
+      setStatus(status, { type:"info", text:"Yükleniyor..." });
+      renderSkeletonGrid(grid, 6);
+      try{
+        const q = qEl.value.trim() || subjectEl.value.replaceAll("_"," ");
+        const { data, usingSample } = await safeSearchOrSample({ q, limit: 36, page: 1 });
+        let books = (data.docs || []).map(bookFromSearchDoc);
+        books = sortBooks(books, sortEl.value);
+
+        if (usingSample){
+          apiWarn.hidden = false;
+          apiWarn.className = "v-card rounded-2xl p-3 border border-amber-300 bg-amber-50 text-amber-900";
+          apiWarn.textContent = "Canlı API erişilemiyor, örnek veri gösteriliyor.";
+        }
+
+        if (!books.length){
+          grid.innerHTML = "";
+          setStatus(status, { type:"warn", text:"Arama sonucu boş." });
+          return;
+        }
+
+        setStatus(status, { text:"" });
+        grid.innerHTML = "";
+        books.slice(0, 24).forEach(b => grid.appendChild(renderBookCard(b)));
+        meta.textContent = `Arama: "${q}" • Gösterilen: 24`;
+      }catch(e){
+        grid.innerHTML = "";
+        setStatus(status, { type:"error", text:`Hata: ${String(e)}` });
+      }
+    }
+
+    document.getElementById("loadBtn").addEventListener("click", loadBySubject);
+    document.getElementById("searchBtn").addEventListener("click", runSearch);
+
+    loadBySubject();
+  </script>
+</body>
+</html>

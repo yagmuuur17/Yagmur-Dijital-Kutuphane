@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#7a5a3a" />
+  <title>Yağmur Dijital Kütüphane | Hakkımızda</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+
+<body class="min-h-screen" data-page="about">
+
+  
+  <aside class="fixed left-4 top-4 bottom-4 w-16 sm:w-20 v-card rounded-3xl p-2 flex flex-col gap-2 z-50">
+    <div class="flex items-center justify-center h-14 rounded-2xl" style="background:rgba(122,90,58,.10)">
+      <span class="font-semibold text-xs text-center leading-tight" style="color:var(--vintage-brown)">YD<br>Küt.</span>
+    </div>
+    <a class="sidebar-item sidebar-icon" href="./index.html" data-nav="home"><span class="text-xl">🏠</span><span class="tooltip">Ana Sayfa</span></a>
+    <a class="sidebar-item sidebar-icon" href="./library.html" data-nav="library"><span class="text-xl">📚</span><span class="tooltip">Kütüphane</span></a>
+    <a class="sidebar-item sidebar-icon" href="./favorites.html" data-nav="favorites"><span class="text-xl">⭐</span><span class="tooltip">Favorilerim</span><span class="badge absolute -right-2 -top-2" data-badge="favorites">0</span></a>
+    <a class="sidebar-item sidebar-icon" href="./about.html" data-nav="about"><span class="text-xl">ℹ️</span><span class="tooltip">Hakkımızda</span></a>
+    <a class="sidebar-item sidebar-icon" href="./contact.html" data-nav="contact"><span class="text-xl">✉️</span><span class="tooltip">İletişim</span></a>
+    <div class="mt-auto">
+      <a class="sidebar-item sidebar-icon" href="./favorites.html#lists"><span class="text-xl">🗂️</span><span class="tooltip">Okuma Listeleri</span><span class="badge absolute -right-2 -top-2" data-badge="lists">0</span></a>
+    </div>
+  </aside>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10" style="padding-left: 96px;">
+    <section class="v-card rounded-3xl p-6">
+      <h1 class="text-2xl font-semibold" style="color:var(--vintage-brown-2)">Hakkımızda</h1>
+      <p class="mt-3 text-sm leading-relaxed" style="color:rgba(43,36,30,.78)">
+        Yağmur Dijital Kütüphane, öğrenciler ve eğitmenler için açık kaynak kitaplara hızlı erişim sağlayan,
+        akademik odaklı bir dijital içerik platformudur. Amacımız; güvenilir içerikleri modern, kurulabilir ve
+        çevrimdışı senaryosu olan bir web uygulaması ile sunmaktır.
+      </p>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="v-card rounded-3xl p-5">
+          <h2 class="font-semibold" style="color:var(--vintage-brown-2)">Uygulamanın Amacı</h2>
+          <ul class="mt-3 text-sm list-disc pl-5" style="color:rgba(43,36,30,.75)">
+            <li>Open Library üzerinden kitapları listelemek ve detaylarını göstermek</li>
+            <li>Arama/filtreleme/sıralama ile hızlı keşif</li>
+            <li>Favoriler, okuma listeleri, okuma durumu ile kişisel takip</li>
+            <li>Offline modda favori/geçmiş verilerinin çalışması</li>
+          </ul>
+        </div>
+
+        <div class="v-card rounded-3xl p-5">
+          <h2 class="font-semibold" style="color:var(--vintage-brown-2)">Kullanılan Teknolojiler</h2>
+          <p class="mt-3 text-sm" style="color:rgba(43,36,30,.75)">
+            <b>API:</b> Open Library API — <span class="underline">https://openlibrary.org/developers/api</span><br/>
+            <b>CSS Çatısı:</b> Tailwind CSS (CDN) — <span class="underline">https://tailwindcss.com</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 v-card rounded-3xl p-5">
+        <h2 class="font-semibold" style="color:var(--vintage-brown-2)">Offline Çalışma Mantığı</h2>
+        <p class="mt-3 text-sm leading-relaxed" style="color:rgba(43,36,30,.78)">
+          Service Worker; uygulamanın temel dosyalarını (HTML/CSS/JS/ikonlar) “app shell” olarak cache’e alır.
+          Ağ yokken kullanıcı offline sayfasına yönlendirilir; ayrıca favoriler, okuma listeleri, son incelenenler
+          ve arama geçmişi localStorage’da tutulduğu için çevrimdışıyken de görüntülenebilir.
+          API erişimi başarısız olursa uygulama /data/sample.json üzerinden örnek veriyi gösterir.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initCommon } from "./js/app.js";
+    initCommon();
+  </script>
+</body>
+</html>
